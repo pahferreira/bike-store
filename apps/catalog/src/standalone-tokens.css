@@ -1,0 +1,32 @@
+/*
+ * Stand-in design tokens for the standalone Catalog page only (imported by
+ * bootstrap.tsx, never by the exposed Catalog). In the store, the Shell's
+ * tokens apply. Mirrors the Shell's values for the tokens the Catalog uses.
+ */
+:root {
+  --color-bg: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-text: #1d1d1b;
+  --color-text-muted: #6b675e;
+  --color-border: #e2ded4;
+  --color-accent: #d9480f;
+
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px rgb(0 0 0 / 4%);
+}
+
+body {
+  margin: 0;
+  padding: var(--space-6);
+  background: var(--color-bg);
+}
