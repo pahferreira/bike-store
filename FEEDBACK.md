@@ -34,3 +34,19 @@ Times are local (UTC-3).
 ### 2026-12-04 13:13 · Deploy ordering
 
 - The Shell resolves `catalog@production` at build time. The Catalog must be deployed, and its `production` environment created, before the first Shell deploy. Otherwise Zephyr reports `ERR_RESOLVE_REMOTES`, which lists exactly these causes. (Not yet seen live, only read in the `zephyr-agent` error table.) The root `bun run deploy` builds the Catalog, then the Shell, one after the other, for that reason.
+
+### 2026-12-04 13:35 · First Catalog deploy from Bun: works
+
+- `bun run deploy:catalog` logged in through the browser and deployed `catalog.bike-store.pahferreira#2` to the edge in about 2.2 s, with a preview URL. **Spike outcome: Bun is kept**, since Bun + Rsbuild 2.3.8 + Module Federation + Zephyr deploy work end to end.
+- **Snag**: the build logs `{ id: '005', message: 'Missing filename in Module Federation configuration. Since the filename in React Native is the actual JS bundle…' }` even though `filename: 'remoteEntry.js'` is set. It mentions React Native in a web build. Looks like a false warning, and it adds noise to every deploy.
+- The Catalog also gets "No zephyr:dependencies found in package.json". That's expected for a Remote with no dependencies, but it reads like a warning.
+
+### 2026-12-04 13:37 · Creating the `production` Environment
+
+- **Snag**: it wasn't obvious how to create an Environment. The docs (`/features/tags-environments`) give the menu path and a "New Tag" button, but don't show the Environment form or say what it needs.
+- **Nice surprise**: the "Create environment" form has a Channel = `Version` option that locks the Environment to one deploy (`0.1.0-spec/2-walking-skeleton.pahferreira_dev.2`), with no tag needed. That is exactly the Promote/Rollback model ADR-0002 wants. Version strings include the branch and the user, which makes them easy to identify.
+
+### 2026-12-04 13:39 · Shell deployed; store live on Zephyr
+
+- `bun run deploy:shell` resolved `catalog@production` with no `ERR_RESOLVE_REMOTES`, and the Shell's Zephyr URL shows the Catalog grid.
+- `BASE_URL=https://pahferreira-dev-3-shell-bike-store-pahferreira-a03ac13d9-ze.zephyrcloud.app bunx playwright test` passes against the live store (Shell deploy `#3`).
