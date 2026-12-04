@@ -3,6 +3,11 @@ import { expect, test } from '@playwright/test';
 const CATEGORY = /^(road|MTB|gravel|e-bike)$/i;
 const PRICE = /\$\d{1,3}(,\d{3})*\.\d{2}/;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SEMVER = /\d+\.\d+\.\d+/;
+const COMMIT = /\b[0-9a-f]{7,40}\b/;
+const LOADED = /loaded \d{1,2}:\d{2}:\d{2}/;
+const MANIFEST_URL = /^https?:\/\/\S+\/mf-manifest\.json/;
+const REMOTES = ['Catalog', 'Cart'];
 
 // The epic's single happy-path test: it grows with each slice.
 test('shopper browses the Catalog and fills the Cart', async ({ page }) => {
@@ -82,4 +87,31 @@ test('shopper browses the Catalog and fills the Cart', async ({ page }) => {
   await expect(lines).toHaveCount(1);
   await expect(cart.getByText('Subtotal')).toContainText('$5,798.00');
   await expect(cartButton).toHaveAccessibleName('Cart, 2 Bikes');
+
+  const summary = page.getByRole('contentinfo', { name: 'Build Info' });
+  for (const name of REMOTES) {
+    const line = summary.getByRole('listitem').filter({ hasText: name });
+    await expect(line).toContainText(SEMVER);
+    await expect(line).toContainText(COMMIT);
+    await expect(line).toContainText(LOADED);
+  }
+
+  await summary.getByRole('link', { name: 'Build Info' }).click();
+  await expect(page).toHaveURL(/\/status$/);
+  await expect(page.getByRole('heading', { name: 'Build Info', level: 1 })).toBeVisible();
+
+  const expectFullBuildInfo = async () => {
+    for (const name of REMOTES) {
+      const section = page.getByRole('region', { name: `${name} Remote` });
+      await expect(section.getByTestId('version')).toHaveText(SEMVER);
+      await expect(section.getByTestId('commit')).toHaveText(COMMIT);
+      await expect(section.getByTestId('loaded-at')).toHaveText(/\d{1,2}:\d{2}:\d{2}/);
+      await expect(section.getByText('Manifest URL', { exact: true })).toBeVisible();
+      await expect(section.getByTestId('manifest-url')).toHaveText(MANIFEST_URL);
+    }
+  };
+  await expectFullBuildInfo();
+
+  await page.reload();
+  await expectFullBuildInfo();
 });
