@@ -12,14 +12,14 @@ export function Catalog() {
         {bikes.map((bike) => (
           <li key={bike.id} className={styles.card}>
             <div className={styles.picture}>
-              <BikeImage colour={bike.colour} label={`${bike.name} in ${bike.colourName}`} />
+              <BikeImage tint={bike.colour.css} label={`${bike.name} in ${bike.colour.name}`} />
             </div>
             <h3 className={styles.name}>{bike.name}</h3>
             <p className={styles.meta}>
               <span className={styles.category}>{bike.category}</span>
               <span className={styles.colour}>
-                <span className={styles.swatch} style={{ background: bike.colour }} aria-hidden />
-                {bike.colourName}
+                <span className={styles.swatch} style={{ background: bike.colour.css }} aria-hidden />
+                {bike.colour.name}
               </span>
             </p>
             <p className={styles.price}>{formatPrice(bike.priceCents)}</p>
