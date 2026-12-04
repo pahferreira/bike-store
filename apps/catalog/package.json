@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "ZE_DISABLED=true rsbuild dev",
+    "dev:broken": "CATALOG_BROKEN=true ZE_DISABLED=true rsbuild dev --port 3011",
     "build": "rsbuild build",
+    "build:broken": "CATALOG_BROKEN=true rsbuild build",
     "build:local": "ZE_DISABLED=true rsbuild build",
     "preview": "rsbuild preview",
     "typecheck": "tsc --noEmit"

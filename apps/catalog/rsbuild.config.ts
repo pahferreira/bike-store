@@ -24,7 +24,10 @@ const buildInfo: BuildInfo = {
 
 export default defineConfig({
   source: {
-    define: { __BUILD_INFO__: JSON.stringify(buildInfo) },
+    define: {
+      __BUILD_INFO__: JSON.stringify(buildInfo),
+      __CATALOG_BROKEN__: JSON.stringify(process.env.CATALOG_BROKEN === 'true'),
+    },
   },
   plugins: [
     pluginReact(),

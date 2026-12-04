@@ -7,6 +7,7 @@
     "dev": "bun run --filter './apps/*' dev",
     "build": "bun run --filter './apps/*' build:local",
     "deploy:catalog": "bun run --cwd apps/catalog build",
+    "deploy:catalog:broken": "bun run --cwd apps/catalog build:broken",
     "deploy:cart": "bun run --cwd apps/cart build",
     "deploy:shell": "bun run --cwd apps/shell build",
     "deploy": "bun run deploy:catalog && bun run deploy:cart && bun run deploy:shell",
