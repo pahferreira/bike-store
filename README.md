@@ -4,9 +4,11 @@ A federated bike store: a Shell and two Remotes (Catalog, Cart), each deployed t
 
 ## CI deploys
 
-`.github/workflows/deploy.yml` runs on every push to `main`. It builds only the apps whose files changed and uploads each one to Zephyr as a new version. A change under `packages/`, `bun.lock`, the root `package.json` or the deploy workflows rebuilds all three. The Remotes deploy before the Shell. Run the workflow by hand (**Actions → Deploy to Zephyr → Run workflow**) to deploy every app.
+`.github/workflows/deploy.yml` runs on every push to `main`. It builds only the apps whose files changed and uploads each one to Zephyr as a new version. A change under `packages/`, `bun.lock`, the root `package.json` or the deploy workflows rebuilds all three. The Remotes deploy before the Shell as a precaution; the Shell resolves each Remote's `production` Environment, which CI never changes. Run the workflow by hand from `main` (**Actions → Deploy to Zephyr → Run workflow**) to deploy every app; a manual run on any other branch does nothing.
 
-CI does not promote. A new Remote version reaches shoppers only after you Promote it to `production` in the Zephyr dashboard (see ADR-0002).
+CI does not Promote. A new Remote version reaches shoppers only after you Promote it to `production` in the Zephyr dashboard (see ADR-0002).
+
+The Shell's first CI build needs each Remote to already have a `production` Environment, so Promote every Remote at least once before the Shell deploys from CI.
 
 ### One-time setup
 

@@ -5,17 +5,20 @@ name: Deploy to Zephyr
 on:
   push:
     branches: [main]
-  workflow_dispatch: # deploys every app
+  workflow_dispatch: # deploys every app, from main only
 
-concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: false
+# No concurrency group on purpose: a queued run cancelled by a burst of pushes
+# would never deploy its apps, since paths-filter only diffs its own push.
+# Each upload is an independent version and CI never Promotes, so parallel runs
+# are safe.
 
 permissions:
   contents: read
 
 jobs:
   changes:
+    # Manual runs on another branch do nothing; every other job needs this one.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       catalog: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.catalog == 'true' }}
@@ -62,9 +65,9 @@ jobs:
     secrets:
       ZEPHYR_CI_TOKEN: ${{ secrets.ZEPHYR_CI_TOKEN }}
 
-  # Remotes go first so the Shell build never resolves a Remote that does not
-  # exist yet. The Shell follows `@production`, so it only picks up a new
-  # Remote version once that version is promoted.
+  # Remotes go first as a precaution only. The Shell resolves each Remote's
+  # `@production` Environment (ADR-0002), which CI never changes, so this
+  # ordering does not affect what the Shell build resolves.
   shell:
     needs: [changes, catalog, cart]
     if: >-
