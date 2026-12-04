@@ -24,6 +24,20 @@ export interface BikeSnapshot {
   colour: Colour;
 }
 
+/**
+ * What a Remote says about the build that is running, exposed as `./buildInfo`.
+ * Injected when the Remote is built, so a Remote-only deploy and Promote
+ * changes it without the Shell being rebuilt.
+ */
+export interface BuildInfo {
+  /** Semver, from the Remote's package.json. */
+  version: string;
+  /** Short git commit the Remote was built from. */
+  commit: string;
+  /** ISO 8601 timestamp of the build. */
+  builtAt: string;
+}
+
 declare global {
   interface WindowEventMap {
     [ADD_TO_CART_EVENT]: CustomEvent<BikeSnapshot>;
