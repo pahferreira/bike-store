@@ -1,5 +1,6 @@
 import { type FormEvent, useId, useState } from 'react';
-import { type CartLine, type Order, placeOrder, subtotalCents, useCartLines } from './cart';
+import { type CartLine, type Order, placeOrder, type Shopper, subtotalCents, useCartLines } from './cart';
+import { CartLineItem, CartLineList, Subtotal } from './CartLine';
 import { formatPrice } from './money';
 import styles from './Checkout.module.css';
 
@@ -29,32 +30,21 @@ export function Checkout() {
 function OrderSummary({ lines }: { lines: CartLine[] }) {
   const headingId = useId();
   return (
-    <div className={styles.card}>
+    <div className={`${styles.card} ${styles.summary}`}>
       <h2 id={headingId} className={styles.subheading}>
         Order summary
       </h2>
-      <ul className={styles.lines} aria-labelledby={headingId}>
-        {lines.map(({ bike, quantity }) => (
-          <li key={bike.id} className={styles.line}>
-            <span className={styles.swatch} style={{ background: bike.colour.css }} aria-hidden />
-            <span className={styles.details}>
-              <span className={styles.name}>{bike.name}</span>{' '}
-              <span className={styles.meta}>
-                {bike.colour.name} · {formatPrice(bike.priceCents)} · Qty {quantity}
-              </span>
-            </span>{' '}
-            <span className={styles.lineTotal}>{formatPrice(bike.priceCents * quantity)}</span>
-          </li>
+      <CartLineList aria-labelledby={headingId}>
+        {lines.map((line) => (
+          <CartLineItem key={line.bike.id} line={line} />
         ))}
-      </ul>
-      <p className={styles.subtotal}>
-        Subtotal <strong>{formatPrice(subtotalCents(lines))}</strong>
-      </p>
+      </CartLineList>
+      <Subtotal lines={lines} />
     </div>
   );
 }
 
-function ShopperForm({ onSubmit }: { onSubmit: (shopper: { name: string; email: string }) => void }) {
+function ShopperForm({ onSubmit }: { onSubmit: (shopper: Shopper) => void }) {
   const nameId = useId();
   const emailId = useId();
 

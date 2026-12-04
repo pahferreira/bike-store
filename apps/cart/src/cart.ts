@@ -113,6 +113,10 @@ export function bikeCount(cartLines: CartLine[]): number {
   return cartLines.reduce((sum, line) => sum + line.quantity, 0);
 }
 
+export function lineTotalCents(line: CartLine): number {
+  return line.bike.priceCents * line.quantity;
+}
+
 export function subtotalCents(cartLines: CartLine[]): number {
-  return cartLines.reduce((sum, line) => sum + line.bike.priceCents * line.quantity, 0);
+  return cartLines.reduce((sum, line) => sum + lineTotalCents(line), 0);
 }
