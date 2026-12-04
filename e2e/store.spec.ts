@@ -3,7 +3,6 @@ import { expect, test } from '@playwright/test';
 const CATEGORY = /^(road|MTB|gravel|e-bike)$/i;
 const PRICE = /\$\d{1,3}(,\d{3})*\.\d{2}/;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// Build Info is checked by format only, so the test passes against any build.
 const SEMVER = /\d+\.\d+\.\d+/;
 const COMMIT = /\b[0-9a-f]{7,40}\b/;
 const LOADED = /loaded \d{1,2}:\d{2}:\d{2}/;
@@ -89,7 +88,6 @@ test('shopper browses the Catalog and fills the Cart', async ({ page }) => {
   await expect(cart.getByText('Subtotal')).toContainText('$5,798.00');
   await expect(cartButton).toHaveAccessibleName('Cart, 2 Bikes');
 
-  // Build Info: which version of each Remote is running, and where the Shell loaded it from.
   const summary = page.getByRole('contentinfo', { name: 'Build Info' });
   for (const name of REMOTES) {
     const line = summary.getByRole('listitem').filter({ hasText: name });
@@ -114,7 +112,6 @@ test('shopper browses the Catalog and fills the Cart', async ({ page }) => {
   };
   await expectFullBuildInfo();
 
-  // /status also works on a fresh load, not only via client-side navigation.
   await page.reload();
   await expectFullBuildInfo();
 });

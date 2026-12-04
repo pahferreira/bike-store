@@ -10,10 +10,6 @@ declare module 'cart/CartWidget' {
   export const CartWidget: ComponentType;
 }
 
-/**
- * The Build Info shape the Shell expects from each Remote's `./buildInfo`
- * expose. Declared here, not shared: each Remote owns its own type (ADR-0001).
- */
 declare module 'catalog/buildInfo' {
   export const buildInfo: { version: string; commit: string; builtAt: string };
 }

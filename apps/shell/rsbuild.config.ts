@@ -12,7 +12,6 @@ export default defineConfig({
         catalog: 'catalog@http://localhost:3001/mf-manifest.json',
         cart: 'cart@http://localhost:3002/mf-manifest.json',
       },
-      // Records when and from where each Remote was loaded, for Build Info.
       runtimePlugins: ['./src/build-info/remoteLoadsPlugin.ts'],
       shared: {
         react: { singleton: true },

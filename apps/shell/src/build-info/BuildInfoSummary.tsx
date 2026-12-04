@@ -18,7 +18,6 @@ function describe(remote: RemoteBuildInfo): string {
   }
 }
 
-/** Compact Build Info: one line per Remote, linking to /status. */
 export function BuildInfoSummary() {
   const remotes = useBuildInfo();
   return (

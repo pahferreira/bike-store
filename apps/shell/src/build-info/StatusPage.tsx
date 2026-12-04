@@ -5,7 +5,6 @@ import { type RemoteBuild, type RemoteBuildInfo, useBuildInfo } from './useBuild
 
 const PENDING = <span className={styles.muted}>…</span>;
 
-/** One Build Info field; shows the pending placeholder until its value is known. */
 function Field({ testId, value }: { testId: string; value: ReactNode }) {
   return <dd data-testid={testId}>{value ?? PENDING}</dd>;
 }
@@ -38,7 +37,6 @@ function RemoteDetails({ remote }: { remote: RemoteBuildInfo }) {
   }
 }
 
-/** Full Build Info for every Remote, including the manifest URL the Shell loaded it from. */
 export function StatusPage() {
   const remotes = useBuildInfo();
   return (

@@ -1,7 +1,3 @@
-/**
- * The Shell's half of Build Info: when each Remote was loaded and the URL the
- * Module Federation runtime resolved it from. Filled by remoteLoadsPlugin.
- */
 export interface RemoteLoadRecord {
   url: string;
   loadedAt: Date;
@@ -10,7 +6,6 @@ export interface RemoteLoadRecord {
 let loads: Readonly<Record<string, RemoteLoadRecord>> = {};
 const listeners = new Set<() => void>();
 
-/** Records the first successful load of a Remote; later loads keep the first. */
 export function recordRemoteLoad(remote: string, url: string): void {
   if (loads[remote]) return;
   loads = { ...loads, [remote]: { url, loadedAt: new Date() } };
