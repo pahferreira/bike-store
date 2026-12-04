@@ -1,0 +1,29 @@
+{
+  "name": "shell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ZE_DISABLED=true rsbuild dev",
+    "build": "rsbuild build",
+    "build:local": "ZE_DISABLED=true rsbuild build",
+    "preview": "rsbuild preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@module-federation/rsbuild-plugin": "2.9.6",
+    "@rsbuild/core": "^2.3.8",
+    "@rsbuild/plugin-react": "^2.1.1",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5",
+    "typescript": "^5.9.3",
+    "zephyr-rsbuild-plugin": "1.9.0"
+  },
+  "zephyr:dependencies": {
+    "catalog": "zephyr:catalog@production"
+  }
+}

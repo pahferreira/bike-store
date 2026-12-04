@@ -1,0 +1,41 @@
+/*
+ * Spoke & Chain design tokens. Owned by the Shell; Remotes consume them as
+ * CSS custom properties (no shared component library). Change a value here
+ * and every Remote restyles without being rebuilt.
+ */
+:root {
+  --color-bg: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-text: #1d1d1b;
+  --color-text-muted: #6b675e;
+  --color-border: #e2ded4;
+  --color-accent: #d9480f;
+  --color-accent-contrast: #ffffff;
+
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px rgb(0 0 0 / 4%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
