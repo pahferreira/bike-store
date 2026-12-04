@@ -1,0 +1,77 @@
+# Builds each changed app and deploys it to Zephyr as a new version.
+# Promotion to the `production` Environment stays manual in the dashboard (ADR-0002).
+name: Deploy to Zephyr
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # deploys every app
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      catalog: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.catalog == 'true' }}
+      cart: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.cart == 'true' }}
+      shell: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.shell == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          # Anything shared by the apps rebuilds every app.
+          filters: |
+            shared: &shared
+              - 'packages/**'
+              - 'bun.lock'
+              - 'package.json'
+              - 'tsconfig.base.json'
+              - '.github/workflows/deploy*.yml'
+            catalog:
+              - *shared
+              - 'apps/catalog/**'
+            cart:
+              - *shared
+              - 'apps/cart/**'
+            shell:
+              - *shared
+              - 'apps/shell/**'
+
+  catalog:
+    needs: changes
+    if: needs.changes.outputs.catalog == 'true'
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      app: catalog
+    secrets:
+      ZEPHYR_CI_TOKEN: ${{ secrets.ZEPHYR_CI_TOKEN }}
+
+  cart:
+    needs: changes
+    if: needs.changes.outputs.cart == 'true'
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      app: cart
+    secrets:
+      ZEPHYR_CI_TOKEN: ${{ secrets.ZEPHYR_CI_TOKEN }}
+
+  # Remotes go first so the Shell build never resolves a Remote that does not
+  # exist yet. The Shell follows `@production`, so it only picks up a new
+  # Remote version once that version is promoted.
+  shell:
+    needs: [changes, catalog, cart]
+    if: >-
+      !cancelled() && !contains(needs.*.result, 'failure') &&
+      needs.changes.outputs.shell == 'true'
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      app: shell
+    secrets:
+      ZEPHYR_CI_TOKEN: ${{ secrets.ZEPHYR_CI_TOKEN }}
