@@ -1,6 +1,13 @@
+import { ADD_TO_CART_EVENT, type BikeSnapshot } from '@spoke/contracts';
 import { BikeImage } from './BikeImage';
-import { bikes, formatPrice } from './bikes';
+import { type Bike, bikes, formatPrice } from './bikes';
 import styles from './Catalog.module.css';
+
+/** Announces Add to Cart (ADR-0001). Whoever owns the Cart decides what to do with it. */
+function announceAddToCart({ id, name, priceCents, colour }: Bike) {
+  const snapshot: BikeSnapshot = { id, name, priceCents, colour: { ...colour } };
+  window.dispatchEvent(new CustomEvent(ADD_TO_CART_EVENT, { detail: snapshot }));
+}
 
 export function Catalog() {
   return (
@@ -23,6 +30,9 @@ export function Catalog() {
               </span>
             </p>
             <p className={styles.price}>{formatPrice(bike.priceCents)}</p>
+            <button type="button" className={styles.addToCart} onClick={() => announceAddToCart(bike)}>
+              Add to Cart
+            </button>
           </li>
         ))}
       </ul>

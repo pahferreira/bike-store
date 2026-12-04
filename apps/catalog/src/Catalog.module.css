@@ -81,3 +81,19 @@
   font-size: 1.125rem;
   color: var(--color-accent);
 }
+
+.addToCart {
+  margin-top: auto;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-surface);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.addToCart:hover {
+  filter: brightness(1.1);
+}

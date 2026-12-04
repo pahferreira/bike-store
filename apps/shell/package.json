@@ -24,6 +24,7 @@
     "zephyr-rsbuild-plugin": "1.9.0"
   },
   "zephyr:dependencies": {
-    "catalog": "zephyr:catalog@production"
+    "catalog": "zephyr:catalog@production",
+    "cart": "zephyr:cart@production"
   }
 }
