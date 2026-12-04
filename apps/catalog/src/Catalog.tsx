@@ -29,5 +29,3 @@ export function Catalog() {
     </section>
   );
 }
-
-export default Catalog;
