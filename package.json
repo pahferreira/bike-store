@@ -1,6 +1,7 @@
 {
   "name": "spoke-and-chain",
   "private": true,
+  "packageManager": "bun@1.4.4",
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "dev": "bun run --filter './apps/*' dev",
