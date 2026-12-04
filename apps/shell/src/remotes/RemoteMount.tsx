@@ -8,19 +8,23 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { RemoteLoadError } from './loadRemoteExport';
+import type { RemoteName } from './remotes';
+
+type Failure = 'load' | 'render';
 
 interface BoundaryProps {
-  remote: string;
-  fallback: ReactNode;
+  remote: RemoteName;
+  fallback: (failure: Failure) => ReactNode;
   children: ReactNode;
 }
 
 /** Catches both a failed load and a render error of one Remote, so it fails on its own. */
-class RemoteBoundary extends Component<BoundaryProps, { failed: boolean }> {
-  state = { failed: false };
+class RemoteBoundary extends Component<BoundaryProps, { failure: Failure | null }> {
+  state: { failure: Failure | null } = { failure: null };
 
-  static getDerivedStateFromError() {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown) {
+    return { failure: error instanceof RemoteLoadError ? 'load' : 'render' };
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
@@ -28,18 +32,18 @@ class RemoteBoundary extends Component<BoundaryProps, { failed: boolean }> {
   }
 
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    return this.state.failure ? this.props.fallback(this.state.failure) : this.props.children;
   }
 }
 
 interface RemoteMountProps {
-  /** The Remote's name, for logs. */
-  remote: string;
-  /** Loads the Remote's component. Called again on every retry. */
+  /** The Remote being mounted, for logs. */
+  remote: RemoteName;
+  /** Loads the Remote's component. Called again on every retry after a failed load. */
   load: () => Promise<ComponentType>;
   /** Shown while the Remote loads. */
   loading?: ReactNode;
-  /** Shown when the Remote fails to load or render. `retry` re-attempts loading. */
+  /** Shown when the Remote fails to load or render. `retry` re-attempts it. */
   fallback: (retry: () => void) => ReactNode;
 }
 
@@ -48,16 +52,21 @@ export function RemoteMount({ remote, load, loading = null, fallback }: RemoteMo
   const [attempt, setAttempt] = useState(0);
   // A fresh lazy per attempt (attempt is a deliberate extra dependency):
   // React.lazy remembers a rejected load forever.
-  const Remote = useMemo(
+  const RemoteComponent = useMemo(
     () => lazy(() => load().then((component) => ({ default: component }))),
     [load, attempt],
   );
-  const retry = () => setAttempt((n) => n + 1);
+
+  // After a failed load, loading again really re-fetches the Remote. After a render error the
+  // module did load, and the federation runtime would hand back that same broken module, so
+  // only a page reload can pick up another version (say, after a Rollback).
+  const retryAfter = (failure: Failure) =>
+    failure === 'load' ? () => setAttempt((n) => n + 1) : () => window.location.reload();
 
   return (
-    <RemoteBoundary key={attempt} remote={remote} fallback={fallback(retry)}>
+    <RemoteBoundary key={attempt} remote={remote} fallback={(failure) => fallback(retryAfter(failure))}>
       <Suspense fallback={loading}>
-        <Remote />
+        <RemoteComponent />
       </Suspense>
     </RemoteBoundary>
   );
