@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
-import type { BuildInfo } from '@spoke/contracts';
+import type { BuildInfo } from './src/buildInfo';
 import { withZephyr } from 'zephyr-rsbuild-plugin';
 
 function shortCommit(): string {

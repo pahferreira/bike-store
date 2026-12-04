@@ -51,7 +51,6 @@
       "name": "shell",
       "version": "0.1.0",
       "dependencies": {
-        "@spoke/contracts": "workspace:*",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-router": "^7.18.7",

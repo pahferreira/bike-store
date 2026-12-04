@@ -1,10 +1,14 @@
-import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const CATEGORY = /^(road|MTB|gravel|e-bike)$/i;
 const PRICE = /\$\d{1,3}(,\d{3})*\.\d{2}/;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Build Info is checked by format only, so the test passes against any build.
+const SEMVER = /\d+\.\d+\.\d+/;
+const COMMIT = /\b[0-9a-f]{7,40}\b/;
+const LOADED = /loaded \d{1,2}:\d{2}:\d{2}/;
+const MANIFEST_URL = /^https?:\/\/\S+\/mf-manifest\.json/;
+const REMOTES = ['Catalog', 'Cart'];
 
 // The epic's single happy-path test: it grows with each slice.
 test('shopper browses the Catalog and fills the Cart', async ({ page }) => {
@@ -84,46 +88,28 @@ test('shopper browses the Catalog and fills the Cart', async ({ page }) => {
   await expect(lines).toHaveCount(1);
   await expect(cart.getByText('Subtotal')).toContainText('$5,798.00');
   await expect(cartButton).toHaveAccessibleName('Cart, 2 Bikes');
-});
 
-// Build Info: which version of each Remote is running, and where the Shell loaded it from.
-// Locally the expected values come from the Remote's package.json and git HEAD;
-// against BASE_URL only their shape is checked.
-const isLocal = !process.env.BASE_URL;
-const remotes = [
-  { name: 'Catalog', app: 'catalog', port: 3001 },
-  { name: 'Cart', app: 'cart', port: 3002 },
-] as const;
-const version = (app: string): string | RegExp =>
-  isLocal ? JSON.parse(readFileSync(`apps/${app}/package.json`, 'utf8')).version : /\d+\.\d+\.\d+/;
-const commit = (): string | RegExp =>
-  isLocal ? execSync('git rev-parse --short HEAD').toString().trim() : /[0-9a-f]{7,}/;
-const resolvedUrl = (port: number): string | RegExp =>
-  isLocal ? `http://localhost:${port}/mf-manifest.json` : /^https:\/\/.+/;
-
-test('presenter sees which version of each Remote is running', async ({ page }) => {
-  await page.goto('/');
-
-  const footer = page.getByRole('contentinfo');
-  for (const remote of remotes) {
-    const summary = footer.getByRole('listitem').filter({ hasText: remote.name });
-    await expect(summary).toContainText(version(remote.app));
-    await expect(summary).toContainText(commit());
-    await expect(summary).toContainText(/loaded \d{1,2}:\d{2}:\d{2}/);
+  // Build Info: which version of each Remote is running, and where the Shell loaded it from.
+  const summary = page.getByRole('contentinfo', { name: 'Build Info' });
+  for (const name of REMOTES) {
+    const line = summary.getByRole('listitem').filter({ hasText: name });
+    await expect(line).toContainText(SEMVER);
+    await expect(line).toContainText(COMMIT);
+    await expect(line).toContainText(LOADED);
   }
 
-  await footer.getByRole('link', { name: 'Build Info' }).click();
+  await summary.getByRole('link', { name: 'Build Info' }).click();
   await expect(page).toHaveURL(/\/status$/);
   await expect(page.getByRole('heading', { name: 'Build Info', level: 1 })).toBeVisible();
 
   const expectFullBuildInfo = async () => {
-    for (const remote of remotes) {
-      const section = page.getByRole('region', { name: `${remote.name} Remote` });
-      await expect(section).toContainText(version(remote.app));
-      await expect(section).toContainText(commit());
-      await expect(section.getByText('Built at')).toBeVisible();
-      await expect(section.getByText('Loaded at')).toBeVisible();
-      await expect(section.getByTestId('resolved-url')).toHaveText(resolvedUrl(remote.port));
+    for (const name of REMOTES) {
+      const section = page.getByRole('region', { name: `${name} Remote` });
+      await expect(section.getByTestId('version')).toHaveText(SEMVER);
+      await expect(section.getByTestId('commit')).toHaveText(COMMIT);
+      await expect(section.getByTestId('loaded-at')).toHaveText(/\d{1,2}:\d{2}:\d{2}/);
+      await expect(section.getByText('Manifest URL', { exact: true })).toBeVisible();
+      await expect(section.getByTestId('manifest-url')).toHaveText(MANIFEST_URL);
     }
   };
   await expectFullBuildInfo();

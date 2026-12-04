@@ -1,9 +1,44 @@
+import type { ReactNode } from 'react';
 import styles from './BuildInfo.module.css';
-import { useBuildInfo } from './useBuildInfo';
+import type { RemoteLoadRecord } from './remoteLoads';
+import { type RemoteBuild, type RemoteBuildInfo, useBuildInfo } from './useBuildInfo';
 
-const pending = <span className={styles.muted}>…</span>;
+const PENDING = <span className={styles.muted}>…</span>;
 
-/** Full Build Info for every Remote, including where the Shell resolved it from. */
+/** One Build Info field; shows the pending placeholder until its value is known. */
+function Field({ testId, value }: { testId: string; value: ReactNode }) {
+  return <dd data-testid={testId}>{value ?? PENDING}</dd>;
+}
+
+function Details({ build, loaded }: { build?: RemoteBuild; loaded?: RemoteLoadRecord }) {
+  return (
+    <dl className={styles.details}>
+      <dt>Version</dt>
+      <Field testId="version" value={build?.version} />
+      <dt>Commit</dt>
+      <Field testId="commit" value={build && <code>{build.commit}</code>} />
+      <dt>Built at</dt>
+      <Field testId="built-at" value={build && new Date(build.builtAt).toLocaleString('en-GB')} />
+      <dt>Loaded at</dt>
+      <Field testId="loaded-at" value={loaded?.loadedAt.toLocaleString('en-GB')} />
+      <dt>Manifest URL</dt>
+      <Field testId="manifest-url" value={loaded && <code>{loaded.url}</code>} />
+    </dl>
+  );
+}
+
+function RemoteDetails({ remote }: { remote: RemoteBuildInfo }) {
+  switch (remote.status) {
+    case 'unavailable':
+      return <p>Unavailable: the Shell could not load this Remote.</p>;
+    case 'loading':
+      return <Details loaded={remote.loaded} />;
+    case 'ready':
+      return <Details build={remote.build} loaded={remote.loaded} />;
+  }
+}
+
+/** Full Build Info for every Remote, including the manifest URL the Shell loaded it from. */
 export function StatusPage() {
   const remotes = useBuildInfo();
   return (
@@ -11,29 +46,10 @@ export function StatusPage() {
       <h1>Build Info</h1>
       <p className={styles.muted}>Which version of each Remote is running in this Shell.</p>
       <div className={styles.cards}>
-        {remotes.map(({ name, build, load, unavailable }) => (
-          <section key={name} className={styles.card} aria-label={`${name} Remote`}>
-            <h2>{name}</h2>
-            {unavailable ? (
-              <p>Unavailable: the Shell could not load this Remote.</p>
-            ) : (
-              <dl className={styles.details}>
-                <dt>Version</dt>
-                <dd>{build ? build.version : pending}</dd>
-                <dt>Commit</dt>
-                <dd>
-                  <code>{build ? build.commit : '…'}</code>
-                </dd>
-                <dt>Built at</dt>
-                <dd>{build ? new Date(build.builtAt).toLocaleString('en-GB') : pending}</dd>
-                <dt>Loaded at</dt>
-                <dd>{load ? load.loadedAt.toLocaleString('en-GB') : pending}</dd>
-                <dt>Resolved from</dt>
-                <dd>
-                  <code data-testid="resolved-url">{load?.url}</code>
-                </dd>
-              </dl>
-            )}
+        {remotes.map((remote) => (
+          <section key={remote.name} className={styles.card} aria-label={`${remote.name} Remote`}>
+            <h2>{remote.name}</h2>
+            <RemoteDetails remote={remote} />
           </section>
         ))}
       </div>

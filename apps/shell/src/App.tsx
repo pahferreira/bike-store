@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Link, Route, Routes } from 'react-router';
 import styles from './App.module.css';
-import { BuildInfoFooter } from './build-info/BuildInfoFooter';
+import { BuildInfoSummary } from './build-info/BuildInfoSummary';
 import { StatusPage } from './build-info/StatusPage';
 
 const Catalog = lazy(() => import('catalog/Catalog').then((m) => ({ default: m.Catalog })));
@@ -31,7 +31,7 @@ export function App() {
           <Route path="/status" element={<StatusPage />} />
         </Routes>
       </main>
-      <BuildInfoFooter />
+      <BuildInfoSummary />
     </div>
   );
 }

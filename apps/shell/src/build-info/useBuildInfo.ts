@@ -1,22 +1,21 @@
-import type { BuildInfo } from '@spoke/contracts';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { getRemoteLoads, subscribeToRemoteLoads, type RemoteLoad } from './remoteLoads';
+import { getRemoteLoads, subscribeToRemoteLoads, type RemoteLoadRecord } from './remoteLoads';
+
+/** What a Remote says about its build; the expected shape is declared in env.d.ts. */
+export type RemoteBuild = (typeof import('catalog/buildInfo'))['buildInfo'];
 
 const REMOTES = [
-  { id: 'catalog', name: 'Catalog', load: () => import('catalog/buildInfo') },
-  { id: 'cart', name: 'Cart', load: () => import('cart/buildInfo') },
+  { id: 'catalog', name: 'Catalog', importBuildInfo: () => import('catalog/buildInfo') },
+  { id: 'cart', name: 'Cart', importBuildInfo: () => import('cart/buildInfo') },
 ] as const;
 
-export interface RemoteBuildInfo {
-  name: string;
-  /** What the Remote says about its build; undefined while loading or if it failed. */
-  build?: BuildInfo;
-  /** When and from where the Shell loaded the Remote. */
-  load?: RemoteLoad;
-  unavailable: boolean;
-}
+/** Build Info for one Remote, by how far the Shell has got reading it. */
+export type RemoteBuildInfo =
+  | { status: 'loading'; name: string; loaded?: RemoteLoadRecord }
+  | { status: 'ready'; name: string; build: RemoteBuild; loaded?: RemoteLoadRecord }
+  | { status: 'unavailable'; name: string };
 
-type Builds = Record<string, BuildInfo | 'unavailable'>;
+type BuildResult = { status: 'ready'; build: RemoteBuild } | { status: 'unavailable' };
 
 /**
  * Build Info for every Remote. The Remote half is read at runtime from each
@@ -24,15 +23,18 @@ type Builds = Record<string, BuildInfo | 'unavailable'>;
  * Promote; the Shell is never rebuilt for it.
  */
 export function useBuildInfo(): RemoteBuildInfo[] {
-  const [builds, setBuilds] = useState<Builds>({});
+  const [results, setResults] = useState<Record<string, BuildResult>>({});
   const loads = useSyncExternalStore(subscribeToRemoteLoads, getRemoteLoads);
 
   useEffect(() => {
     let active = true;
-    for (const remote of REMOTES) {
-      remote.load().then(
-        (m) => active && setBuilds((b) => ({ ...b, [remote.id]: m.buildInfo })),
-        () => active && setBuilds((b) => ({ ...b, [remote.id]: 'unavailable' })),
+    const settle = (id: string, result: BuildResult) => {
+      if (active) setResults((current) => ({ ...current, [id]: result }));
+    };
+    for (const { id, importBuildInfo } of REMOTES) {
+      importBuildInfo().then(
+        (m) => settle(id, { status: 'ready', build: m.buildInfo }),
+        () => settle(id, { status: 'unavailable' }),
       );
     }
     return () => {
@@ -40,13 +42,11 @@ export function useBuildInfo(): RemoteBuildInfo[] {
     };
   }, []);
 
-  return REMOTES.map(({ id, name }) => {
-    const build = builds[id];
-    return {
-      name,
-      build: build === 'unavailable' ? undefined : build,
-      load: loads[id],
-      unavailable: build === 'unavailable',
-    };
+  return REMOTES.map(({ id, name }): RemoteBuildInfo => {
+    const result = results[id];
+    const loaded = loads[id];
+    if (!result) return { status: 'loading', name, loaded };
+    if (result.status === 'unavailable') return { status: 'unavailable', name };
+    return { status: 'ready', name, build: result.build, loaded };
   });
 }
