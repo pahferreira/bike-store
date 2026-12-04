@@ -1,4 +1,3 @@
-/** The Remotes the Shell hosts: `id` is the federation name, `name` is the domain name. */
 export const REMOTES = [
   { id: 'catalog', name: 'Catalog' },
   { id: 'cart', name: 'Cart' },

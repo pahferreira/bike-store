@@ -26,7 +26,6 @@ export default defineConfig({
   source: {
     define: {
       __BUILD_INFO__: JSON.stringify(buildInfo),
-      // Deliberately break the Catalog for the resilience demo (README, "Breaking a Remote").
       __CATALOG_BROKEN__: JSON.stringify(process.env.CATALOG_BROKEN === 'true'),
     },
   },

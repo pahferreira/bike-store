@@ -17,7 +17,6 @@ export function App() {
         <Link className={styles.brand} to="/">
           Spoke &amp; Chain
         </Link>
-        {/* A failed Cart just hides its widget; the rest of the store keeps working. */}
         <RemoteMount remote="Cart" load={loadCartWidget} fallback={() => null} />
       </header>
       <main className={styles.main}>

@@ -22,7 +22,6 @@ export default defineConfig({
           timeout: 120_000,
         },
         {
-          // A Catalog built to throw on render, for the Remote failure tests.
           command: 'bun run --cwd apps/catalog dev:broken',
           url: `${origin(PORTS.brokenCatalog)}/mf-manifest.json`,
           reuseExistingServer: !process.env.CI,
