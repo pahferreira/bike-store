@@ -1,14 +1,15 @@
 {
   "name": "spoke-and-chain",
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "dev": "bun run --filter './apps/*' dev",
     "build": "bun run --filter './apps/*' build:local",
     "deploy:catalog": "bun run --cwd apps/catalog build",
+    "deploy:cart": "bun run --cwd apps/cart build",
     "deploy:shell": "bun run --cwd apps/shell build",
-    "deploy": "bun run deploy:catalog && bun run deploy:shell",
-    "typecheck": "bun run --filter './apps/*' typecheck",
+    "deploy": "bun run deploy:catalog && bun run deploy:cart && bun run deploy:shell",
+    "typecheck": "bun run --filter '*' typecheck",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

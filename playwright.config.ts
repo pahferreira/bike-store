@@ -21,6 +21,12 @@ export default defineConfig({
           timeout: 120_000,
         },
         {
+          command: 'bun run --cwd apps/cart dev',
+          url: 'http://localhost:3002/mf-manifest.json',
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        },
+        {
           command: 'bun run --cwd apps/shell dev',
           url: 'http://localhost:3000',
           reuseExistingServer: !process.env.CI,
