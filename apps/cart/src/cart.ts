@@ -9,11 +9,36 @@ export interface CartLine {
 
 const STORAGE_KEY = 'spoke:cart';
 
+type Shape = Record<string, unknown>;
+const isObject = (value: unknown): value is Shape => typeof value === 'object' && value !== null;
+
+/** The Catalog is deployed separately, so its events and our own storage are untrusted input. */
+function isBikeSnapshot(value: unknown): value is BikeSnapshot {
+  return (
+    isObject(value) &&
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    Number.isInteger(value.priceCents) &&
+    isObject(value.colour) &&
+    typeof value.colour.name === 'string' &&
+    typeof value.colour.css === 'string'
+  );
+}
+
+function isCartLine(value: unknown): value is CartLine {
+  return (
+    isObject(value) &&
+    isBikeSnapshot(value.bike) &&
+    Number.isInteger(value.quantity) &&
+    (value.quantity as number) > 0
+  );
+}
+
 function load(): CartLine[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as CartLine[]) : [];
+    return Array.isArray(parsed) ? parsed.filter(isCartLine) : [];
   } catch {
     return [];
   }
@@ -45,17 +70,15 @@ export function removeLine(bikeId: string) {
   commit(lines.filter((line) => line.bike.id !== bikeId));
 }
 
-function onAddToCart(event: CustomEvent<BikeSnapshot>) {
-  addBike(event.detail);
-}
+// Registered once at load, so Add to Cart is heard even when no Cart widget is mounted.
+window.addEventListener(ADD_TO_CART_EVENT, (event) => {
+  if (isBikeSnapshot(event.detail)) addBike(event.detail);
+});
 
-/** Listens for Add to Cart only while something in the Cart is mounted. */
 function subscribe(listener: () => void) {
-  if (listeners.size === 0) window.addEventListener(ADD_TO_CART_EVENT, onAddToCart);
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) window.removeEventListener(ADD_TO_CART_EVENT, onAddToCart);
   };
 }
 
@@ -69,10 +92,4 @@ export function bikeCount(cartLines: CartLine[]): number {
 
 export function subtotalCents(cartLines: CartLine[]): number {
   return cartLines.reduce((sum, line) => sum + line.bike.priceCents * line.quantity, 0);
-}
-
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-
-export function formatPrice(priceCents: number): string {
-  return usd.format(priceCents / 100);
 }

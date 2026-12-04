@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { bikeCount, formatPrice, removeLine, subtotalCents, useCartLines } from './cart';
+import { bikeCount, removeLine, subtotalCents, useCartLines } from './cart';
+import { formatPrice } from './money';
 import styles from './CartWidget.module.css';
 
 export function CartWidget() {
