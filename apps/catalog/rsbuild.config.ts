@@ -18,7 +18,6 @@ export default defineConfig({
       },
       dts: false,
     }),
-    // Must stay after the Module Federation plugin. Skipped when ZE_DISABLED=true.
     withZephyr(),
   ],
   html: {
@@ -29,7 +28,6 @@ export default defineConfig({
     strictPort: true,
   },
   output: {
-    // Chunks load from wherever remoteEntry.js was served (localhost:3001 or Zephyr).
     assetPrefix: 'auto',
   },
 });

@@ -1,8 +1,3 @@
-/*
- * Stand-in design tokens for the standalone Catalog page only (imported by
- * bootstrap.tsx, never by the exposed Catalog). In the store, the Shell's
- * tokens apply. Mirrors the Shell's values for the tokens the Catalog uses.
- */
 :root {
   --color-bg: #f6f4ef;
   --color-surface: #ffffff;

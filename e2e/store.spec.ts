@@ -22,7 +22,6 @@ test('shopper sees the Catalog of Bikes inside the Shell', async ({ page }) => {
     await expect(bike).toContainText(PRICE);
     await expect(bike.getByText(CATEGORY)).toBeVisible();
 
-    // The picture is described as "<name> in <colour>", and the colour is shown on the card.
     const picture = bike.getByRole('img', { name: new RegExp(`^${escape(name)} in .+`) });
     await expect(picture).toBeVisible();
     const label = (await picture.getAttribute('aria-label')) ?? '';

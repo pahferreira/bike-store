@@ -1,8 +1,3 @@
-/*
- * Spoke & Chain design tokens. Owned by the Shell; Remotes consume them as
- * CSS custom properties (no shared component library). Change a value here
- * and every Remote restyles without being rebuilt.
- */
 :root {
   --color-bg: #f6f4ef;
   --color-surface: #ffffff;

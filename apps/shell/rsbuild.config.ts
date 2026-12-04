@@ -8,8 +8,6 @@ export default defineConfig({
     pluginReact(),
     pluginModuleFederation({
       name: 'shell',
-      // Local dev URLs. On a Zephyr build, `zephyr:dependencies` in package.json
-      // rewrites each remote (same key) to the Remote's `production` Environment (ADR-0002).
       remotes: {
         catalog: 'catalog@http://localhost:3001/mf-manifest.json',
       },
@@ -19,7 +17,6 @@ export default defineConfig({
       },
       dts: false,
     }),
-    // Must stay after the Module Federation plugin. Skipped when ZE_DISABLED=true.
     withZephyr(),
   ],
   html: {

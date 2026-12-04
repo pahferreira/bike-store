@@ -1,9 +1,7 @@
 export type Category = 'road' | 'MTB' | 'gravel' | 'e-bike';
 
 export interface Colour {
-  /** What the shopper reads, e.g. "Signal Red". */
   name: string;
-  /** CSS colour the Bike's picture is tinted with. */
   css: string;
 }
 
@@ -11,12 +9,10 @@ export interface Bike {
   id: string;
   name: string;
   category: Category;
-  /** Price in USD, integer cents. */
   priceCents: number;
   colour: Colour;
 }
 
-/** The Catalog: complete Bikes, bundled with the Catalog Remote (no API). */
 export const bikes: Bike[] = [
   {
     id: 'aero-r1',
