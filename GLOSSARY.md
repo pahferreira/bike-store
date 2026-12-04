@@ -62,5 +62,5 @@ Moving an Environment back to the version it pointed at before.
 _Avoid_: Revert, undo
 
 **Build Info**:
-The visible summary, shown inside the store, of which version of each Remote is currently running and when it was loaded.
+What is known about the build of each running Remote: the version, commit and build time each Remote exposes about itself, plus when and from which manifest URL the Shell loaded it. Also the visible summary of this shown inside the store, with the full detail on the status page.
 _Avoid_: Release Radar, version footer, debug panel
