@@ -13,6 +13,10 @@ export default defineConfig({
         cart: 'cart@http://localhost:3002/mf-manifest.json',
       },
       runtimePlugins: ['./src/build-info/remoteLoadsPlugin.ts'],
+      // The default 'version-first' fetches every Remote's entry at startup to negotiate
+      // shared versions, so one Remote being down would take the whole Shell with it.
+      // 'loaded-first' only touches a Remote when something mounts it (issue #5).
+      shareStrategy: 'loaded-first',
       shared: {
         react: { singleton: true },
         'react-dom': { singleton: true },

@@ -21,6 +21,13 @@ export default defineConfig({
           timeout: 120_000,
         },
         {
+          // A Catalog built to throw on render, for the Remote failure tests.
+          command: 'bun run --cwd apps/catalog dev:broken',
+          url: 'http://localhost:3011/mf-manifest.json',
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        },
+        {
           command: 'bun run --cwd apps/cart dev',
           url: 'http://localhost:3002/mf-manifest.json',
           reuseExistingServer: !process.env.CI,

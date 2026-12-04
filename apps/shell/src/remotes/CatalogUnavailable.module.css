@@ -1,0 +1,37 @@
+.panel {
+  max-width: 480px;
+  margin: var(--space-8) auto;
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.message {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.retry {
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-surface);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.retry:hover {
+  filter: brightness(1.1);
+}

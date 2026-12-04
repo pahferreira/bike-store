@@ -10,6 +10,9 @@ function announceAddToCart({ id, name, priceCents, colour }: Bike) {
 }
 
 export function Catalog() {
+  if (__CATALOG_BREAK__ === 'render') {
+    throw new Error('Catalog: deliberately broken build (CATALOG_BREAK=render)');
+  }
   return (
     <section className={styles.catalog} aria-labelledby="catalog-heading">
       <h2 id="catalog-heading" className={styles.heading}>

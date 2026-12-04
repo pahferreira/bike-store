@@ -51,6 +51,7 @@
       "name": "shell",
       "version": "0.1.0",
       "dependencies": {
+        "@module-federation/runtime": "2.9.6",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-router": "^7.18.7",
