@@ -10,6 +10,11 @@ declare module 'cart/CartWidget' {
   export const CartWidget: ComponentType;
 }
 
+declare module 'cart/Checkout' {
+  import type { ComponentType } from 'react';
+  export const Checkout: ComponentType;
+}
+
 declare module 'catalog/buildInfo' {
   export const buildInfo: { version: string; commit: string; builtAt: string };
 }

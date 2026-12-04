@@ -33,6 +33,7 @@ export default defineConfig({
       filename: 'remoteEntry.js',
       exposes: {
         './CartWidget': './src/CartWidget.tsx',
+        './Checkout': './src/Checkout.tsx',
         './buildInfo': './src/buildInfo.ts',
       },
       shared: {

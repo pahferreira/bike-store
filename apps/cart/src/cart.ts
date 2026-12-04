@@ -70,6 +70,29 @@ export function removeLine(bikeId: string) {
   commit(lines.filter((line) => line.bike.id !== bikeId));
 }
 
+export interface Shopper {
+  name: string;
+  email: string;
+}
+
+/** The record of a completed Checkout. Not persisted, and no payment is taken. */
+export interface Order {
+  number: string;
+  shopper: Shopper;
+  lines: CartLine[];
+}
+
+function fakeOrderNumber(): string {
+  return `SC-${Math.floor(100000 + Math.random() * 900000)}`;
+}
+
+/** Places an Order for the current Cart Lines and empties the Cart. */
+export function placeOrder(shopper: Shopper): Order {
+  const order: Order = { number: fakeOrderNumber(), shopper, lines };
+  commit([]);
+  return order;
+}
+
 // Registered once at load, so Add to Cart is heard even when no Cart widget is mounted.
 window.addEventListener(ADD_TO_CART_EVENT, (event) => {
   if (isBikeSnapshot(event.detail)) addBike(event.detail);

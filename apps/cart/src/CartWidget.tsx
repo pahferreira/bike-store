@@ -53,6 +53,10 @@ export function CartWidget() {
               <p className={styles.subtotal}>
                 Subtotal <strong>{formatPrice(subtotalCents(lines))}</strong>
               </p>
+              {/* A plain link: the Cart shares no router with the Shell (ADR-0001). */}
+              <a className={styles.checkout} href="/checkout">
+                Checkout
+              </a>
             </>
           )}
         </section>
