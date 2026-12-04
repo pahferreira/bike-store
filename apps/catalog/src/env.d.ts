@@ -2,5 +2,5 @@
 
 declare const __BUILD_INFO__: import('./buildInfo').BuildInfo;
 
-/** Set from CATALOG_BREAK at build time. 'render' makes the Catalog throw on render (README). */
-declare const __CATALOG_BREAK__: string;
+/** True when built with CATALOG_BROKEN=true: the Catalog throws on render (README). */
+declare const __CATALOG_BROKEN__: boolean;

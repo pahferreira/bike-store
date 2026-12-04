@@ -6,23 +6,23 @@ A federated bike store: a Shell and two Remotes (Catalog, Cart), each deployed t
 
 The Shell mounts each Remote behind its own error boundary, which catches both a failed load and a render error:
 
-- **Catalog fails:** the Catalog area shows a "Catalog unavailable" panel with a **Retry** button that re-attempts loading.
+- **Catalog fails:** the Catalog area shows a "Catalog unavailable" panel with a **Retry** button. If the Catalog failed to load, Retry loads it again in place. If it loaded and then threw while rendering, the broken module is already in the page, so Retry reloads the page to pick up whatever version the Catalog's Environment now points to.
 - **Cart fails:** the Cart widget disappears from the header; browsing the Catalog keeps working.
 
 Locally, stop the Catalog or Cart dev server (`bun run dev` starts all three) to see this. Start it again and press **Retry** to bring the Catalog back. `e2e/resilience.spec.ts` covers these cases.
 
 ### Breaking a Remote on purpose
 
-Building the Catalog with `CATALOG_BREAK=render` produces a Catalog that throws as soon as it renders. Nothing else changes, so it is a normal, deployable version.
+Building the Catalog with `CATALOG_BROKEN=true` produces a Catalog that throws as soon as it renders. Nothing else changes, so it is a normal, deployable version.
 
-- **Locally:** `bun run --cwd apps/catalog dev:broken` serves the broken Catalog on port 3011 (the e2e suite uses it). To see it in the Shell, stop the normal Catalog dev server and run `CATALOG_BREAK=render bun run --cwd apps/catalog dev` instead.
+- **Locally:** `bun run --cwd apps/catalog dev:broken` serves the broken Catalog on port 3011 (the e2e suite uses it). To see it in the Shell, stop the normal Catalog dev server and run `CATALOG_BROKEN=true bun run --cwd apps/catalog dev` instead. The e2e ports live in `e2e/devServers.ts`.
 - **On Zephyr:**
   1. Make sure the deployed Shell already has the error boundaries (deployed from this change or later).
   2. Run `bun run deploy:catalog:broken` with Zephyr credentials (a logged-in Zephyr session, or `ZE_CI_TOKEN` set). It uploads the broken Catalog as a new version, without Promoting it.
   3. Promote that version to `production` in the Zephyr dashboard. The store now shows "Catalog unavailable" while the header, Cart and footer keep working.
-  4. Roll back `production` to the previous Catalog version to recover, then reload the page. (**Retry** recovers from a failed load, but a Catalog that loaded and then threw is already in the page, so only a reload picks up the rolled-back version.)
+  4. Roll back `production` to the previous Catalog version to recover, then press **Retry**: it reloads the page, which picks up the rolled-back version.
 
-CI never sets `CATALOG_BREAK`, so pushes to `main` always deploy a working Catalog.
+CI never sets `CATALOG_BROKEN`, so pushes to `main` always deploy a working Catalog.
 
 ## CI deploys
 
