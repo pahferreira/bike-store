@@ -10,7 +10,7 @@ const MANIFEST_URL = /^https?:\/\/\S+\/mf-manifest\.json/;
 const REMOTES = ['Catalog', 'Cart'];
 
 // The epic's single happy-path test: it grows with each slice.
-test('shopper browses the Catalog and fills the Cart', async ({ page }) => {
+test('shopper browses the Catalog, fills the Cart and places an Order', async ({ page }) => {
   await page.goto('/');
 
   // Shell + Catalog
@@ -87,6 +87,45 @@ test('shopper browses the Catalog and fills the Cart', async ({ page }) => {
   await expect(lines).toHaveCount(1);
   await expect(cart.getByText('Subtotal')).toContainText('$5,798.00');
   await expect(cartButton).toHaveAccessibleName('Cart, 2 Bikes');
+
+  await cart.getByRole('link', { name: 'Checkout' }).click();
+  await expect(page).toHaveURL(/\/checkout$/);
+  const checkout = page.getByRole('region', { name: 'Checkout' });
+  await expect(checkout.getByRole('heading', { name: 'Checkout', level: 1 })).toBeVisible();
+  const summaryLines = checkout.getByRole('list', { name: 'Order summary' }).getByRole('listitem');
+  await expect(summaryLines).toHaveCount(1);
+  await expect(summaryLines.first()).toContainText('Aero R1');
+  await expect(summaryLines.first()).toContainText('Qty 2');
+  await expect(summaryLines.first()).toContainText('$5,798.00');
+  await expect(checkout.getByText('Subtotal')).toContainText('$5,798.00');
+
+  const placeOrder = checkout.getByRole('button', { name: 'Place order' });
+  await placeOrder.click();
+  await expect(checkout.getByRole('heading', { name: 'Checkout', level: 1 })).toBeVisible();
+  await checkout.getByLabel('Name').fill('Ada Lovelace');
+  await checkout.getByLabel('Email').fill('not-an-email');
+  await placeOrder.click();
+  await expect(checkout.getByRole('heading', { name: 'Checkout', level: 1 })).toBeVisible();
+  await expect(cartButton).toHaveAccessibleName('Cart, 2 Bikes');
+
+  await checkout.getByLabel('Email').fill('ada@example.com');
+  await placeOrder.click();
+
+  const confirmation = page.getByRole('region', { name: 'Order confirmed' });
+  await expect(confirmation.getByRole('heading', { name: /Thank you, Ada Lovelace/ })).toBeVisible();
+  await expect(confirmation.getByTestId('order-number')).toHaveText(/^SC-\d{6}$/);
+  await expect(confirmation).toContainText('ada@example.com');
+  await expect(confirmation).toContainText('$5,798.00');
+  await expect(cartButton).toHaveAccessibleName('Cart, 0 Bikes');
+
+  await page.reload();
+  await expect(cartButton).toHaveAccessibleName('Cart, 0 Bikes');
+  await expect(checkout.getByText('Your Cart is empty.')).toBeVisible();
+  await expect(checkout.getByRole('button', { name: 'Place order' })).toHaveCount(0);
+  await cartButton.click();
+  await expect(cart.getByText('Your Cart is empty.')).toBeVisible();
+  await expect(cart.getByRole('link', { name: 'Checkout' })).toHaveCount(0);
+  await cartButton.click();
 
   const summary = page.getByRole('contentinfo', { name: 'Build Info' });
   for (const name of REMOTES) {

@@ -8,6 +8,7 @@ The Shell mounts each Remote behind its own error boundary, which catches both a
 
 - **Catalog fails:** the Catalog area shows a "Catalog unavailable" panel with a **Retry** button. If the Catalog failed to load, Retry loads it again in place. If it loaded and then threw while rendering, the broken module is already in the page, so Retry reloads the page to pick up whatever version the Catalog's Environment now points to.
 - **Cart fails:** the Cart widget disappears from the header; browsing the Catalog keeps working.
+- **Checkout fails:** the Checkout lives in the Cart Remote, so when the Cart fails `/checkout` shows a "Checkout unavailable" panel with a **Retry** button.
 
 Locally, stop the Catalog or Cart dev server (`bun run dev` starts all three) to see this. Start it again and press **Retry** to bring the Catalog back. `e2e/resilience.spec.ts` covers these cases.
 

@@ -70,6 +70,27 @@ export function removeLine(bikeId: string) {
   commit(lines.filter((line) => line.bike.id !== bikeId));
 }
 
+export interface Shopper {
+  name: string;
+  email: string;
+}
+
+export interface Order {
+  number: string;
+  shopper: Shopper;
+  lines: CartLine[];
+}
+
+function fakeOrderNumber(): string {
+  return `SC-${Math.floor(100000 + Math.random() * 900000)}`;
+}
+
+export function placeOrder(shopper: Shopper): Order {
+  const order: Order = { number: fakeOrderNumber(), shopper, lines };
+  commit([]);
+  return order;
+}
+
 // Registered once at load, so Add to Cart is heard even when no Cart widget is mounted.
 window.addEventListener(ADD_TO_CART_EVENT, (event) => {
   if (isBikeSnapshot(event.detail)) addBike(event.detail);
@@ -90,6 +111,10 @@ export function bikeCount(cartLines: CartLine[]): number {
   return cartLines.reduce((sum, line) => sum + line.quantity, 0);
 }
 
+export function lineTotalCents(line: CartLine): number {
+  return line.bike.priceCents * line.quantity;
+}
+
 export function subtotalCents(cartLines: CartLine[]): number {
-  return cartLines.reduce((sum, line) => sum + line.bike.priceCents * line.quantity, 0);
+  return cartLines.reduce((sum, line) => sum + lineTotalCents(line), 0);
 }
