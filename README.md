@@ -1,6 +1,102 @@
 # Spoke & Chain
 
-A federated bike store: a Shell and two Remotes (Catalog, Cart), each deployed to Zephyr on its own.
+A small online shop selling complete bikes, split into a **Shell** and two **Remotes** (the **Catalog** and the **Cart**). Each Remote is owned by a separate (imaginary) team and deployed to [Zephyr Cloud](https://zephyr-cloud.io) on its own. Each Remote team ships, Promotes and Rolls back without the Shell being rebuilt.
+
+## Architecture
+
+![Architecture: the Shell frames the page; the Catalog and Cart fill its slots, each loaded from its production Environment on Zephyr](docs/diagrams/architecture.png)
+
+- **Shell** (`apps/shell`): the frame of the store. It owns layout, routing (`/`, `/checkout`, `/status`), design tokens as CSS variables, and the Build Info footer. It knows the Remotes only by their exposed module names.
+- **Catalog** (`apps/catalog`): the Bikes. It exposes `./Catalog` and `./buildInfo`.
+- **Cart** (`apps/cart`): the Cart widget in the header and Checkout. It exposes `./CartWidget`, `./Checkout` and `./buildInfo`. It is the only owner of Cart state (persisted to `localStorage`).
+- **Contracts** (`packages/contracts`): the only thing the Remotes share, the `spoke:add-to-cart` event name and its `BikeSnapshot` payload type. Each Remote bundles it at build time. It is deliberately **not** a federated module ([ADR-0001](docs/adr/0001-cart-owns-state-remotes-talk-through-events.md)).
+- `react` and `react-dom` are shared as Module Federation singletons, so the store runs one React.
+
+The Remotes never import each other. The Catalog fires a `spoke:add-to-cart` event on `window` and the Cart listens for it:
+
+![Add to Cart: the Catalog dispatches spoke:add-to-cart with a Bike Snapshot; the Cart validates it, updates its Cart Lines and saves them to localStorage](docs/diagrams/add-to-cart.png)
+
+Stack: Bun workspaces, Rsbuild, `@module-federation/rsbuild-plugin`, `zephyr-rsbuild-plugin`, React 19, React Router, CSS Modules, Playwright.
+
+## Run locally
+
+Prerequisites: [Bun](https://bun.sh) 1.4+.
+
+```sh
+bun install
+bun run dev
+```
+
+`bun run dev` starts all three apps with Zephyr disabled (`ZE_DISABLED=true`), so no Zephyr account is needed:
+
+| App     | URL                   |
+| ------- | --------------------- |
+| Shell   | http://localhost:3000 |
+| Catalog | http://localhost:3001 |
+| Cart    | http://localhost:3002 |
+
+Open http://localhost:3000. Each Remote also runs standalone on its own port.
+
+Other commands:
+
+```sh
+bun run typecheck                    # typecheck every workspace
+bunx playwright install chromium     # once, before the first e2e run
+bun run test:e2e                     # e2e against local dev (starts the servers itself)
+BASE_URL=https://<prod-url> bun run test:e2e   # the same suite against a deployed store
+```
+
+## How the Shell finds its Remotes
+
+![Remote resolution: a fixed localhost URL locally, the production Environment on Zephyr](docs/diagrams/remote-resolution.png)
+
+The Shell declares its Remotes twice, once for each environment it runs in:
+
+1. **Locally**, `apps/shell/rsbuild.config.ts` points Module Federation at the dev servers:
+
+   ```ts
+   remotes: {
+     catalog: 'catalog@http://localhost:3001/mf-manifest.json',
+     cart: 'cart@http://localhost:3002/mf-manifest.json',
+   }
+   ```
+
+2. **On Zephyr**, `apps/shell/package.json` maps the same keys to Zephyr applications and an Environment:
+
+   ```json
+   "zephyr:dependencies": {
+     "catalog": "zephyr:catalog@production",
+     "cart": "zephyr:cart@production"
+   }
+   ```
+
+   When the Shell is built with Zephyr enabled, `zephyr-rsbuild-plugin` replaces the local URLs with whichever Catalog and Cart versions the `production` Environment points to. When that Environment moves later, the deployed Shell follows it without a rebuild. The keys in both places must match.
+
+The Shell follows `@production` rather than `@latest` on purpose: a deploy is not live until someone Promotes it ([ADR-0002](docs/adr/0002-shell-follows-production-environment.md)).
+
+The `/status` page shows, for each Remote, its version, commit and build time, plus the manifest URL the Shell actually loaded it from and when. It is the quickest way to check which version the live store is running.
+
+## Deploy, Promote, Rollback
+
+Shipping a Remote takes two steps:
+
+1. **Deploy**: build the app with Zephyr enabled. That uploads it as a new version, with its own preview URL. Shoppers don't see it yet.
+
+   ```sh
+   bun run deploy:catalog   # or deploy:cart, deploy:shell, or deploy (all three, Remotes first)
+   ```
+
+   This needs a logged-in Zephyr session (the first build opens a browser to log in) or `ZE_CI_TOKEN` set. Pushes to `main` also deploy changed apps from CI (see [CI deploys](#ci-deploys)).
+
+2. **Promote**: in the Zephyr dashboard, point the Remote's `production` Environment at the new version. The live Shell loads it on the next page load. No Shell deploy is needed.
+
+**Rollback** moves `production` back to the version it pointed to before. The dashboard's Rollback only goes back one deploy. To go further back, Promote the older version explicitly.
+
+![Promote and Rollback: the production pointer moves between deployed Catalog versions while the Shell build stays the same](docs/diagrams/promote-rollback.png)
+
+To see the change, bump the Remote's `version` in its `package.json` before deploying. The Build Info footer and `/status` then show the new version once it is Promoted.
+
+The Shell itself is deployed the same way. Its first deploy needs each Remote to already have a `production` Environment.
 
 ## When a Remote fails
 
@@ -40,3 +136,9 @@ The Shell's first CI build needs each Remote to already have a `production` Envi
 3. **Link your GitHub account in Zephyr.** Open the **Git Providers** page in Zephyr Cloud and connect GitHub. Zephyr attributes each deploy to whoever triggered the run, so everyone who pushes to `main` needs a linked account. Bot runs, such as Dependabot, are attributed to the person who created the token.
 
 Only `ZE_CI_TOKEN` should be set. A leftover `ZE_SECRET_TOKEN` takes precedence over it and silently overrides it. `ZE_FAIL_BUILD=true` is set, so an auth or upload error fails the job instead of only being logged.
+
+## Further reading
+
+- [GLOSSARY.md](GLOSSARY.md): the domain language (Bike, Cart Line, Remote, Environment, Promote, Rollback, Build Info…).
+- [ADR-0001](docs/adr/0001-cart-owns-state-remotes-talk-through-events.md): the Cart owns cart state; Remotes talk only through an event contract.
+- [ADR-0002](docs/adr/0002-shell-follows-production-environment.md): the Shell follows each Remote's `production` Environment, not `@latest`.
