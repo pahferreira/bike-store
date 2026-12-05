@@ -30,7 +30,6 @@
   font-weight: 600;
 }
 
-/* The Cart widget is compact; Checkout sets --cart-line-meta-size for a larger size. */
 .meta {
   font-size: var(--cart-line-meta-size, 0.8125rem);
   color: var(--color-text-muted);

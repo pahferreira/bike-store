@@ -43,7 +43,6 @@ export function CartWidget() {
                 ))}
               </CartLineList>
               <Subtotal lines={lines} />
-              {/* A plain link: Remotes share no runtime code, so the Cart can't use the Shell's router. */}
               <a className={styles.checkout} href="/checkout">
                 Checkout
               </a>

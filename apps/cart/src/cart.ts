@@ -75,7 +75,6 @@ export interface Shopper {
   email: string;
 }
 
-/** The record of a completed Checkout. Not persisted, and no payment is taken. */
 export interface Order {
   number: string;
   shopper: Shopper;
@@ -86,7 +85,6 @@ function fakeOrderNumber(): string {
   return `SC-${Math.floor(100000 + Math.random() * 900000)}`;
 }
 
-/** Places an Order for the current Cart Lines and empties the Cart. */
 export function placeOrder(shopper: Shopper): Order {
   const order: Order = { number: fakeOrderNumber(), shopper, lines };
   commit([]);

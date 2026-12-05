@@ -88,7 +88,6 @@ test('shopper browses the Catalog, fills the Cart and places an Order', async ({
   await expect(cart.getByText('Subtotal')).toContainText('$5,798.00');
   await expect(cartButton).toHaveAccessibleName('Cart, 2 Bikes');
 
-  // Checkout
   await cart.getByRole('link', { name: 'Checkout' }).click();
   await expect(page).toHaveURL(/\/checkout$/);
   const checkout = page.getByRole('region', { name: 'Checkout' });
@@ -100,7 +99,6 @@ test('shopper browses the Catalog, fills the Cart and places an Order', async ({
   await expect(summaryLines.first()).toContainText('$5,798.00');
   await expect(checkout.getByText('Subtotal')).toContainText('$5,798.00');
 
-  // An Order needs the shopper's name and a valid email.
   const placeOrder = checkout.getByRole('button', { name: 'Place order' });
   await placeOrder.click();
   await expect(checkout.getByRole('heading', { name: 'Checkout', level: 1 })).toBeVisible();
@@ -120,7 +118,6 @@ test('shopper browses the Catalog, fills the Cart and places an Order', async ({
   await expect(confirmation).toContainText('$5,798.00');
   await expect(cartButton).toHaveAccessibleName('Cart, 0 Bikes');
 
-  // The Cart stays empty after a reload, and Checkout has nothing to order.
   await page.reload();
   await expect(cartButton).toHaveAccessibleName('Cart, 0 Bikes');
   await expect(checkout.getByText('Your Cart is empty.')).toBeVisible();
